@@ -33,7 +33,7 @@ EW_OUT_JSON = ASSETS / "matrix_cache_earlywar.json"
 PG_OUT_JSON = ASSETS / "matrix_cache_pushgun.json"
 PNG_DIR = ASSETS / "matrix_frames"
 
-RANGE_M = 30.0
+RANGE_M = 35.0
 ARMOR_STEPS = [round(i * 0.05, 4) for i in range(21)]  # 0.00 .. 1.00
 MODES = ("hp", "weapon-disable")
 # Cache keys for the HP-threshold dimension. "30pct" = default knock-out;

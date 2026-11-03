@@ -22,14 +22,14 @@ The math is deterministic state-tree expansion — every state is `(hits1, hits2
 Pure stdlib — no dependencies for the simulator itself. (Building the website's animation and PNG frames needs `matplotlib` + `numpy` + `ffmpeg`/`Pillow`; the simulator works without them.)
 
 ```powershell
-# Duel: Spatha (full armor) vs Brigand (full armor) at 30 m, HP mode
-python tank_duel.py MediumTankOffensiveC 1.0 MediumTank2W 1.0 30
+# Duel: Spatha (full armor) vs Brigand (full armor) at the default 35 m, HP mode
+python tank_duel.py MediumTankOffensiveC 1.0 MediumTank2W 1.0
 
 # Weapon-disable mode, longer shot log
 python tank_duel.py MediumTankW 0.8 MediumTank2C 0.8 15 --mode weapon-disable --shots 30
 
 # Cross-era duel (early-war Percutio vs main-library Spatha)
-python tank_duel.py ArmoredCarOffensiveC 1.0 MediumTankOffensiveC 1.0 30
+python tank_duel.py ArmoredCarOffensiveC 1.0 MediumTankOffensiveC 1.0 35
 
 # List available tanks
 python tank_duel.py --help
@@ -104,7 +104,8 @@ The whole simulator is one file: [`tank_duel.py`](tank_duel.py). Key invariants 
 - **State** is `(hits1, hits2)` (per-defender per-attacker-weapon hit-count tuples) in HP mode, or `(hits1, hits2, d1, d2)` with disabled-weapon counts in weapon-disable mode.
 - **Multiplication order is load-bearing**: the simultaneous-fire branch orders tank2 weapons before tank1 weapons to preserve byte-identical regression against the pre-multi-weapon implementation.
 - **`pen_on_t1` / `pen_on_t2`** in the shot log are `(min, median, max)` triples across the active state distribution — display only, computed before outcome resolution.
-- **Pen formula** (`compute_pen_chance`) is `min(S0, max(P0, 1 − armor_frac)) * pen_mod + range_bonus`, clamped to [0, 1]. Range bonus is the piecewise step function in `range_to_bonus`.
+- **Pen formula** (`compute_pen_chance`) is `min(S0, max(P0, 1 − armor_frac)) * pen_mod + range_bonus`, clamped to [0, 1].
+  - **Range bonus** (`range_to_bonus`): `0.40 × max(0, 1 − (d + 5) / 40)^1.5` — +32.74 % at 0 m, falling to 0 at 35 m and beyond. Each metre closer is worth more than the last.
 
 ## The website
 

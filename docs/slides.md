@@ -29,7 +29,7 @@ P  = clamp(P, 0, 1)
 
 - `P0` and `S0` are the defender's `base_pen_chance` and `pre_bonus_cap`.
 - `pen_mod` is the attacking weapon's multiplier.
-- `range_bonus` is a step function: ≤5 m → +0.25, ≤10 m → +0.20, ≤20 m → +0.10, else 0.
+- `range_bonus = 0.40 · max(0, 1 − (d + 5)/40)^1.5`: +0.327 at 0 m, 0 from 35 m.
 
 ---
 
@@ -51,7 +51,7 @@ shot_time(n) = (n − 1)·fire_cooldown
 
 ![Matrix at armor = 1.0](assets/matrix_frames/matrix_20.png)
 
-<p class="small">P(row tank beats column tank), range 30 m, both at full armor.</p>
+<p class="small">P(row tank beats column tank), range 35 m, both at full armor.</p>
 
 ---
 

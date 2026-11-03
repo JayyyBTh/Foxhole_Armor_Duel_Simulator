@@ -124,15 +124,15 @@ def damage_multiplier(damage_type: str, armor_class: str) -> float:
 
 
 def range_to_bonus(range_m: float) -> float:
-    """Convert range in metres to flat penetration bonus."""
-    if range_m <= 5:
-        return 0.25
-    elif range_m <= 10:
-        return 0.20
-    elif range_m <= 20:
-        return 0.10
-    else:
-        return 0.0
+    """Flat penetration bonus from engagement range.
+
+    bonus = 0.40 * max(0, 1 - (d + 5) / 40) ** 1.5
+
+    0 m -> +32.74 %, 35 m and beyond -> 0. Convex: each metre closer is
+    worth more than the last.
+    """
+    x = max(0.0, 1.0 - (max(0.0, range_m) + 5.0) / 40.0)
+    return 0.40 * x ** 1.5
 
 
 def compute_pen_chance(defending_tank: Tank, attacking_weapon: Weapon,
@@ -239,7 +239,7 @@ def _pen_stats(pen_prob_pairs: List[Tuple[float, float]]) -> Tuple[float, float,
 def simulate_duel(tank1: Tank, tank2: Tank,
                   initial_armor_frac1: float = 1.0,
                   initial_armor_frac2: float = 1.0,
-                  range_m: float = 30.0,
+                  range_m: float = 35.0,
                   velocity_mod: float = 1.0,
                   disable_threshold: float = 0.30,
                   prob_cutoff: float = 1e-12,
@@ -870,28 +870,28 @@ TEST_TANKS_FILE = Path(__file__).with_name("tanks_test.json")
 _TEST_SCENARIOS: List[Tuple[str, str, float, str, float, float, str, int, str]] = [
     (
         "hp_tiny_one_shot_each",
-        "toy_5hp", 1.0, "toy_5hp", 1.0, 30.0, "hp", 8,
+        "toy_5hp", 1.0, "toy_5hp", 1.0, 35.0, "hp", 8,
         "5 HP, 1-dmg, both fire every 1.0s starting t=0. Symmetric race.",
     ),
     (
         "hp_tiny_speed_mismatch",
-        "toy_5hp_fast", 1.0, "toy_5hp", 1.0, 30.0, "hp", 10,
+        "toy_5hp_fast", 1.0, "toy_5hp", 1.0, 35.0, "hp", 10,
         "Fast (fc=0.5s) vs slow (fc=1.0s). Fast should win clean.",
     ),
     (
         "disable_one_shot_glass",
-        "toy_attacker", 1.0, "toy_5hp_glass", 1.0, 30.0, "weapon-disable", 4,
+        "toy_attacker", 1.0, "toy_5hp_glass", 1.0, 35.0, "weapon-disable", 4,
         "Attacker fires; glass target has dc=1.0 and never fires. First pen wins.",
     ),
     (
         "disable_cascade_sequential_2weap",
-        "toy_attacker", 1.0, "toy_2weap_cascade", 1.0, 30.0, "weapon-disable", 10,
+        "toy_attacker", 1.0, "toy_2weap_cascade", 1.0, 35.0, "weapon-disable", 10,
         "1 attacker shot/tick vs inert 2-weapon target (dc=[0.5, 1.0]). "
         "Tick1: dc=1.0 always disables w1. Tick N: dc=0.5 on w0, geometric.",
     ),
     (
         "disable_cascade_simultaneous_3weap",
-        "toy_3weap_attacker", 1.0, "toy_3weap_cascade", 1.0, 30.0, "weapon-disable", 6,
+        "toy_3weap_attacker", 1.0, "toy_3weap_cascade", 1.0, 35.0, "weapon-disable", 6,
         "3 attacker weapons fire simultaneously at t=0,2,... vs inert 3-weapon "
         "target (dc=[0.0, 0.5, 1.0]). w0 (dc=0.0) never falls -> HP must finish it.",
     ),
@@ -946,8 +946,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("tank2", nargs="?", help="lookup key of tank 2")
     parser.add_argument("armor2", type=float, nargs="?",
                         help="tank 2 initial armor fraction (0.0-1.0)")
-    parser.add_argument("range_m", type=float, nargs="?",
-                        help="engagement range in metres")
+    parser.add_argument("range_m", type=float, nargs="?", default=35.0,
+                        help="engagement range in metres (default 35 = no range bonus)")
     parser.add_argument("--shots", type=int, default=15, help="shot-log length (default 15)")
     parser.add_argument("--tanks-file", type=Path, nargs="+", default=None,
                         help=f"one or more tank library JSON files (default: "
@@ -973,7 +973,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         name for name, val in [
             ("tank1", args.tank1), ("armor1", args.armor1),
             ("tank2", args.tank2), ("armor2", args.armor2),
-            ("range_m", args.range_m),
         ] if val is None
     ]
     if missing:
