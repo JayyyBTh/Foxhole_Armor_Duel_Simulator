@@ -43,9 +43,10 @@
           "pen_mod": 1.5,
           "reload_time": 4.5,
           "fire_cooldown": 2.0,
-          "ammo_capacity": 1,
+          "ammo_capacity": 2,
           "disable_chance": 0.15,
-          "damage_type": "ap"
+          "damage_type": "ap",
+          "reload_mode": "per_magazine"
         }
       ]
     },
@@ -75,8 +76,8 @@
       "pre_bonus_cap": 0.50,
       "weapon": {
         "name": "HTD 68mm",
-        "damage_health": 1050,
-        "damage_armor": 1050,
+          "damage_health": 795,
+        "damage_armor": 795,
         "pen_mod": 1.5,
         "reload_time": 4.5,
         "fire_cooldown": 2.0,
@@ -155,7 +156,7 @@
         "pen_mod": 1.5,
         "reload_time": 4.5,
         "fire_cooldown": 0.8,
-        "ammo_capacity": 3,
+        "ammo_capacity": 2,
         "disable_chance": 0.15,
         "damage_type": "ap"
       }
@@ -163,15 +164,15 @@
     "MediumTankOffensiveC": {
       "name": "Spatha",
       "base_health": 3650,
-      "base_armor": 10500,
+      "base_armor": 13500,
       "base_pen_chance": 0.33,
-      "pre_bonus_cap": 0.70,
+      "pre_bonus_cap": 0.67,
       "weapon": {
         "name": "Spatha 40mm",
-        "damage_health": 600,
-        "damage_armor": 600,
+        "damage_health": 720,
+        "damage_armor": 720,
         "pen_mod": 1.0,
-        "reload_time": 4,
+        "reload_time": 3.5,
         "fire_cooldown": 1.5,
         "ammo_capacity": 1,
         "disable_chance": 0.2,
