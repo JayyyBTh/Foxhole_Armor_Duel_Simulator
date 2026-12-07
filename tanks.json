@@ -101,7 +101,8 @@
         "fire_cooldown": 0.8,
         "ammo_capacity": 8,
         "disable_chance": 0.35,
-        "damage_type": "ap"
+        "damage_type": "ap",
+        "gets_range_bonus": false
       }
     },
     "BattleTankW": {
