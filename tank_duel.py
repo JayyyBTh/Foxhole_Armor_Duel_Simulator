@@ -64,6 +64,8 @@ class Weapon:
                      between every shot after the first burst; "per_magazine"
                      fires all `ammo_capacity` shots quickly, then reloads the
                      whole magazine at once. Irrelevant when ammo_capacity=1.
+    gets_range_bonus : False for ammo that ignores the close-range pen bonus (ARC/RPG). 
+                     Default True.
     """
     name: str
     damage_health: int
@@ -76,6 +78,7 @@ class Weapon:
     disable_mod: float = 1.0
     damage_type: str = "ap"
     reload_mode: str = "per_shot"
+    gets_range_bonus: bool = True
 
 
 @dataclass
@@ -149,7 +152,8 @@ def compute_pen_chance(defending_tank: Tank, attacking_weapon: Weapon,
     S = 1.0 - armor_frac
     pre = max(defending_tank.base_pen_chance, S)
     capped = min(defending_tank.pre_bonus_cap, pre)
-    return max(0.0, min(1.0, attacking_weapon.pen_mod * capped + range_bonus))
+    bonus = range_bonus if attacking_weapon.gets_range_bonus else 0.0
+    return max(0.0, min(1.0, attacking_weapon.pen_mod * capped + bonus))
 
 
 def shot_time(shot_n: int, weapon: Weapon) -> float:
@@ -751,6 +755,7 @@ def _make_weapon(w: dict) -> Weapon:
         disable_mod=w.get("disable_mod", 1.0),
         damage_type=w.get("damage_type", "ap"),
         reload_mode=w.get("reload_mode", "per_shot"),
+        gets_range_bonus=w.get("gets_range_bonus", True),
     )
 
 
